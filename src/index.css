@@ -1,52 +1,216 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
-
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --font-sans: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-550: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
+
+  --color-darkbg-50: #1e1b4b;
+  --color-darkbg-100: #111827;
+  --color-darkbg-200: #1f2937;
+  --color-darkbg-300: #374151;
+  --color-darkbg-400: #4b5563;
+
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-@utility glass-card {
+@utility glass-panel {
   background-color: rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
-.dark .glass-card {
-  background-color: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(30, 41, 59, 0.5);
+
+.dark .glass-panel {
+  background-color: rgba(17, 24, 39, 0.6);
+  border-color: rgba(55, 65, 81, 0.4);
 }
 
-@utility glass-navbar {
+@utility glass-card {
   background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.5);
-}
-.dark .glass-navbar {
-  background-color: rgba(2, 6, 23, 0.8);
-  border-bottom: 1px solid rgba(30, 41, 59, 0.5);
-}
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(241, 245, 249);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  border-radius: 1rem;
+  transition: all 0.3s;
 
-@layer base {
-  body {
-    @apply font-sans bg-slate-50 text-slate-800 transition-colors duration-200 min-h-screen antialiased;
-  }
-  .dark body {
-    @apply bg-slate-950 text-slate-200;
+  &:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
   }
 }
 
-/* Custom scrollbar for premium look */
+.dark .glass-card {
+  background-color: rgba(31, 41, 55, 0.8);
+  border-color: rgba(75, 85, 99, 0.5);
+}
+
+@utility btn-primary {
+  background-image: linear-gradient(to right, var(--color-violet-600), var(--color-indigo-600));
+  color: white;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+@utility btn-secondary {
+  background-color: rgb(241, 245, 249);
+  color: rgb(51, 65, 85);
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgb(226, 232, 240);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.dark .btn-secondary {
+  background-color: rgb(31, 41, 55);
+  color: rgb(229, 231, 235);
+
+  &:hover {
+    background-color: rgb(55, 65, 81);
+  }
+}
+
+@utility input-field {
+  width: 100%;
+  background-color: white;
+  border: 1px solid rgb(226, 232, 240);
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+  outline: none;
+  transition: all 0.2s;
+  color: rgb(30, 41, 59);
+
+  &:focus {
+    border-color: var(--color-indigo-500);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
+  }
+}
+
+.dark .input-field {
+  background-color: rgb(17, 24, 39);
+  border-color: rgb(55, 65, 81);
+  color: rgb(243, 244, 246);
+
+  &:focus {
+    border-color: var(--color-indigo-500);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  }
+}
+
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-transparent;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 dark:bg-slate-700 rounded-full hover:bg-slate-400 dark:hover:bg-slate-600;
+  background-color: rgb(203, 213, 225);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: rgb(55, 65, 81);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148, 163, 184);
+}
+
+/* Base Body Styles */
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(248, 250, 252);
+  color: rgb(15, 23, 42);
+  transition: color 0.3s, background-color 0.3s;
+}
+
+html.dark body {
+  background-color: rgb(3, 7, 18);
+  color: rgb(243, 244, 246);
+}
+
+/* Custom Keyframe Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.95);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
 }

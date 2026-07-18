@@ -1,0 +1,92 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Helper to check if the user is checking their own record
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+
+    // Helper to check user role
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isRole(role) {
+      return isAuth() && getUserData().role == role;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuth();
+      allow write: if isOwner(userId) || isRole('admin');
+    }
+
+    // Courses collection
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create: if isRole('teacher') || isRole('admin');
+      allow update, delete: if isRole('admin') || (isRole('teacher') && resource.data.teacherId == request.auth.uid);
+    }
+
+    // Lessons collection
+    match /lessons/{lessonId} {
+      allow read: if isAuth();
+      allow write: if isRole('teacher') || isRole('admin');
+    }
+
+    // Quizzes collection
+    match /quizzes/{quizId} {
+      allow read: if isAuth();
+      allow write: if isRole('teacher') || isRole('admin');
+    }
+
+    // Assignments collection
+    match /assignments/{assignId} {
+      allow read: if isAuth();
+      allow write: if isRole('teacher') || isRole('admin');
+    }
+
+    // Submissions collection
+    match /submissions/{subId} {
+      allow read: if isAuth() && (request.auth.uid == resource.data.studentId || isRole('teacher') || isRole('admin'));
+      allow create: if isAuth() && request.resource.data.studentId == request.auth.uid;
+      allow update: if isAuth() && (isRole('teacher') || isRole('admin') || request.auth.uid == resource.data.studentId);
+      allow delete: if isRole('admin');
+    }
+
+    // Results collection
+    match /results/{resultId} {
+      allow read: if isAuth() && (request.auth.uid == resource.data.userId || isRole('teacher') || isRole('admin'));
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isRole('admin');
+    }
+
+    // Certificates collection
+    match /certificates/{certId} {
+      allow read: if true; // Publicly verifiable via QR code link
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isRole('admin');
+    }
+
+    // Discussions collection
+    match /discussions/{discId} {
+      allow read: if isAuth();
+      allow create: if isAuth();
+      allow update, delete: if isRole('admin') || (isAuth() && resource.data.userId == request.auth.uid);
+    }
+
+    // Notifications collection
+    match /notifications/{notifId} {
+      allow read: if isAuth() && resource.data.userId == request.auth.uid;
+      allow create: if isAuth(); // Allows notifications to be triggered by other users/actions
+      allow update: if isAuth() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuth() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

@@ -1,73 +1,120 @@
+// Role-based Sidebar Navigation component
 import React from "react";
+import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { 
-  BookOpen, ClipboardList, Award, Users, BarChart3, User, BookOpenCheck, CheckSquare, PlusCircle, PenTool, Sparkles
+  BookOpen, LayoutDashboard, Bookmark, Award, FileSpreadsheet, 
+  PlusCircle, Users, CheckSquare, Cloud, Database, X, Settings 
 } from "lucide-react";
 
-export default function Sidebar({ role, activeTab, setActiveTab }) {
+export const Sidebar = ({ isOpen, toggleSidebar }) => {
+  const { currentUser, isLocalMode } = useAuth();
   
-  // Dynamic lists of menu items based on role
-  const getMenuItems = () => {
-    switch (role) {
-      case "student":
-        return [
-          { id: "courses", label: "Browse Courses", icon: BookOpen },
-          { id: "my-learnings", label: "My Learnings", icon: BookOpenCheck },
-          { id: "ai-recommendations", label: "AI Recommendations", icon: Sparkles },
-          { id: "assignments", label: "Assignments", icon: ClipboardList },
-          { id: "results", label: "Quiz Scores", icon: CheckSquare },
-          { id: "certificates", label: "Certificates", icon: Award },
-          { id: "profile", label: "My Profile", icon: User },
-        ];
-      case "instructor":
-        return [
-          { id: "courses", label: "Manage Courses", icon: BookOpen },
-          { id: "assignments", label: "Assignments", icon: PenTool },
-          { id: "quizzes", label: "Quizzes", icon: ClipboardList },
-          { id: "grading", label: "Submissions", icon: CheckSquare },
-          { id: "enrollments", label: "Student Tracking", icon: Users },
-        ];
+  // Define nav links based on role
+  const getNavLinks = () => {
+    switch (currentUser?.role) {
       case "admin":
         return [
-          { id: "analytics", label: "Analytics", icon: BarChart3 },
-          { id: "users", label: "Manage Users", icon: Users },
-          { id: "teachers", label: "Manage Teachers", icon: Users },
-          { id: "students", label: "Manage Students", icon: Users },
-          { id: "courses", label: "Manage Courses", icon: BookOpen },
-          { id: "certificates", label: "Manage Certificates", icon: Award },
-          { id: "reports", label: "Email & Audit Reports", icon: FileText },
+          { label: "Dashboard", path: "/admin", icon: LayoutDashboard },
+          { label: "Course Approvals", path: "/admin/approvals", icon: CheckSquare },
+          { label: "Manage Users", path: "/admin/users", icon: Users },
         ];
+      case "teacher":
+        return [
+          { label: "Dashboard", path: "/teacher", icon: LayoutDashboard },
+          { label: "Create Course", path: "/teacher/create-course", icon: PlusCircle },
+          { label: "Student Submissions", path: "/teacher/gradebook", icon: FileSpreadsheet },
+        ];
+      case "student":
       default:
-        return [];
+        return [
+          { label: "Dashboard", path: "/student", icon: LayoutDashboard },
+          { label: "Browse Courses", path: "/student/courses", icon: BookOpen },
+          { label: "My Wishlist", path: "/student/wishlist", icon: Bookmark },
+          { label: "My Certificates", path: "/student/certificates", icon: Award },
+        ];
     }
   };
 
-  const menuItems = getMenuItems();
+  const navLinks = getNavLinks();
 
   return (
-    <aside className="w-full md:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 md:min-h-[calc(100vh-4rem)] flex-shrink-0 transition-colors duration-200">
-      <div className="p-4 border-b border-slate-100 dark:border-slate-800/60 hidden md:block">
-        <p className="text-[10px] tracking-wider uppercase font-bold text-slate-400">Navigation Menu</p>
-      </div>
-      <nav className="p-2 md:p-4 space-y-1 flex md:flex-col flex-wrap md:flex-nowrap gap-1 md:gap-0">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`flex items-center space-x-3 w-auto md:w-full px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                isActive
-                  ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/20"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              <Icon size={18} className={isActive ? "text-white" : "text-slate-500"} />
-              <span className="md:inline">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </aside>
+    <>
+      {/* Mobile Backdrop overlay */}
+      {isOpen && (
+        <div 
+          onClick={toggleSidebar}
+          className="fixed inset-0 z-45 bg-black/40 backdrop-blur-sm md:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-50 flex w-64 flex-col border-r border-slate-100 bg-white dark:border-gray-800/40 dark:bg-gray-950 transition-all duration-300 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Mobile Header close button */}
+        <div className="flex h-16 items-center justify-between px-6 md:hidden">
+          <span className="text-lg font-bold text-slate-800 dark:text-white">Navigation</span>
+          <button 
+            onClick={toggleSidebar} 
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-gray-400 dark:hover:bg-gray-800"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Navigation list */}
+        <nav className="flex-1 space-y-1.5 px-4 py-6">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            return (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                end={link.path === "/student" || link.path === "/teacher" || link.path === "/admin"}
+                onClick={() => {
+                  if (window.innerWidth < 768) toggleSidebar();
+                }}
+                className={({ isActive }) =>
+                  `flex items-center gap-3.5 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"
+                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:text-gray-400 dark:hover:bg-gray-900/60 dark:hover:text-gray-200"
+                  }`
+                }
+              >
+                <Icon className="h-5 w-5" />
+                <span>{link.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        {/* Footer: Database Status */}
+        <div className="border-t border-slate-100 p-4 dark:border-gray-800/40">
+          <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-gray-900/50">
+            {isLocalMode ? (
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                <Database className="h-4.5 w-4.5" />
+              </div>
+            ) : (
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 text-green-500">
+                <Cloud className="h-4.5 w-4.5" />
+              </div>
+            )}
+            <div className="overflow-hidden">
+              <p className="text-[11px] font-semibold text-slate-700 dark:text-gray-300">
+                {isLocalMode ? "Simulation Mode" : "Firebase Active"}
+              </p>
+              <p className="truncate text-[9px] text-slate-400 dark:text-gray-500">
+                {isLocalMode ? "Storing in LocalStorage" : "Connected to Firestore"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </>
   );
-}
+};
